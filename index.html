@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Murabaha | Islamic Finance Platform</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #333; }
+        .header {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .header-left { display: flex; align-items: center; gap: 15px; }
+        .logo { width: 45px; height: 45px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+        .header h1 { font-size: 20px; }
+        .header p { font-size: 12px; opacity: 0.8; margin-top: 2px; }
+        .badge { background: rgba(255,255,255,0.15); padding: 5px 12px; border-radius: 20px; font-size: 12px; }
+        .halal-badge { background: #006C35; padding: 5px 12px; border-radius: 20px; font-size: 12px; margin-left: 8px; }
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .card { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+        .card h2 { font-size: 16px; color: #1a1a2e; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #f0f2f5; }
+        .card-full { grid-column: 1 / -1; }
+        input, select { width: 100%; padding: 10px 14px; margin: 6px 0; border: 1.5px solid #e0e0e0; border-radius: 8px; font-size: 13px; outline: none; transition: border-color 0.2s; }
+        input:focus, select:focus { border-color: #1a1a2e; }
+        button { width: 100%; background: linear-gradient(135deg, #1a1a2e, #16213e); color: white; padding: 11px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; margin-top: 8px; font-weight: 500; transition: opacity 0.2s; }
+        button:hover { opacity: 0.85; }
+        .info-box { background: #f0fff4; border-left: 4px solid #006C35; border-radius: 8px; padding: 15px; margin-bottom: 20px; font-size: 13px; color: #1a5c2a; }
+        .calc-box { background: #f8f9fa; border-radius: 8px; padding: 15px; margin-top: 10px; font-size: 13px; }
+        .calc-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #e0e0e0; }
+        .calc-row:last-child { border-bottom: none; font-weight: 600; color: #1a1a2e; }
+        .footer { text-align: center; color: #aaa; font-size: 12px; padding: 30px; }
+        .sama-badge { display: inline-block; background: #e8f5e9; color: #006C35; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; margin-left: 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="header-left">
+            <div class="logo">🕌</div>
+            <div>
+                <h1>Murabaha Finance Platform</h1>
+                <p>Shariah-Compliant Islamic Finance on Blockchain</p>
+            </div>
+        </div>
+        <div>
+            <span class="badge">⛓️ Hyperledger Fabric</span>
+            <span class="halal-badge">✅ Halal</span>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <div class="info-box">
+            🕌 <strong>What is Murabaha?</strong> The bank purchases the asset and sells it to you at cost + profit margin. No interest (riba) involved — it's a trade, not a loan. Fully Shariah-compliant! ✅
+        </div>
+
+        <div class="grid">
+
+            <div class="card">
+                <h2>📝 Create Murabaha Contract</h2>
+                <input type="text" id="contract-id" placeholder="Contract ID (e.g. MUR001)" />
+                <input type="text" id="customer" placeholder="Customer Name (e.g. Nomi)" />
+                <input type="text" id="bank" placeholder="Bank Name (e.g. AlRajhi)" />
+                <select id="asset-type">
+                    <option value="Car">Car</option>
+                    <option value="House">House</option>
+                    <option value="Land">Land</option>
+                    <option value="Equipment">Equipment</option>
+                    <option value="Business">Business</option>
+                    <option value="Company">Company</option>
+                </select>
+                <input type="number" id="cost-price" placeholder="Cost Price (SAR)" oninput="calculatePreview()" />
+                <input type="number" id="profit-margin" placeholder="Profit Margin % (e.g. 20)" oninput="calculatePreview()" />
+                <input type="number" id="installments" placeholder="Number of Installments" />
+                <div class="calc-box" id="calc-preview" style="display:none">
+                    <div class="calc-row"><span>Cost Price</span><span id="prev-cost">—</span></div>
+                    <div class="calc-row"><span>Profit</span><span id="prev-profit">—</span></div>
+                    <div class="calc-row"><span>Total Sale Price</span><span id="prev-sale">—</span></div>
+                    <div class="calc-row"><span>Monthly Installment</span><span id="prev-monthly">—</span></div>
+                </div>
+                <button onclick="createContract()">Create Murabaha Contract</button>
+            </div>
+
+            <div class="card">
+                <h2>💳 Make Payment</h2>
+                <input type="text" id="payment-id" placeholder="Contract ID (e.g. MUR001)" />
+                <input type="number" id="payment-amount" placeholder="Payment Amount (SAR)" />
+                <button onclick="makePayment()">Make Payment</button>
+            </div>
+
+            <div class="card">
+                <h2>🔍 Get Contract Details</h2>
+                <input type="text" id="get-id" placeholder="Contract ID (e.g. MUR001)" />
+                <button onclick="getContract()">Get Contract</button>
+            </div>
+
+            <div class="card">
+                <h2>👤 Get Contracts By Customer</h2>
+                <input type="text" id="get-customer" placeholder="Customer Name (e.g. Nomi)" />
+                <button onclick="getByCustomer()">Search Contracts</button>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Built by Nouman Khalid | Murabaha Islamic Finance Platform | Riyadh, KSA 🇸🇦</p>
+    </div>
+
+    <script>
+        const API = 'http://localhost:3002';
+
+        function goToResults(title, data, isError) {
+            localStorage.setItem('result_title', title);
+            localStorage.setItem('result_data', JSON.stringify(data));
+            localStorage.setItem('result_error', isError);
+            window.location.href = '/results.html';
+        }
+
+        function calculatePreview() {
+            const cost = parseInt(document.getElementById('cost-price').value);
+            const margin = parseInt(document.getElementById('profit-margin').value);
+            const installments = parseInt(document.getElementById('installments').value) || 12;
+
+            if (cost && margin) {
+                const profit = Math.round((cost * margin) / 100);
+                const salePrice = cost + profit;
+                const monthly = Math.round(salePrice / installments);
+
+                document.getElementById('calc-preview').style.display = 'block';
+                document.getElementById('prev-cost').innerText = cost.toLocaleString() + ' SAR';
+                document.getElementById('prev-profit').innerText = profit.toLocaleString() + ' SAR';
+                document.getElementById('prev-sale').innerText = salePrice.toLocaleString() + ' SAR';
+                document.getElementById('prev-monthly').innerText = monthly.toLocaleString() + ' SAR';
+            }
+        }
+
+        async function createContract() {
+            try {
+                const res = await fetch(`${API}/murabaha/create`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id: document.getElementById('contract-id').value,
+                        customer: document.getElementById('customer').value,
+                        bank: document.getElementById('bank').value,
+                        assetType: document.getElementById('asset-type').value,
+                        costPrice: parseInt(document.getElementById('cost-price').value),
+                        profitMargin: parseInt(document.getElementById('profit-margin').value),
+                        installments: parseInt(document.getElementById('installments').value)
+                    })
+                });
+                const data = await res.json();
+                goToResults('Create Murabaha Contract', data, !data.success);
+            } catch (err) {
+                goToResults('Create Murabaha Contract', { error: err.message }, true);
+            }
+        }
+
+        async function makePayment() {
+            try {
+                const res = await fetch(`${API}/murabaha/payment`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id: document.getElementById('payment-id').value,
+                        amount: parseInt(document.getElementById('payment-amount').value)
+                    })
+                });
+                const data = await res.json();
+                goToResults('Make Payment', data, !data.success);
+            } catch (err) {
+                goToResults('Make Payment', { error: err.message }, true);
+            }
+        }
+
+        async function getContract() {
+            try {
+                const id = document.getElementById('get-id').value;
+                const res = await fetch(`${API}/murabaha/contract/${id}`);
+                const data = await res.json();
+                goToResults('Contract Details', data, !!data.error);
+            } catch (err) {
+                goToResults('Contract Details', { error: err.message }, true);
+            }
+        }
+
+        async function getByCustomer() {
+            try {
+                const customer = document.getElementById('get-customer').value;
+                const res = await fetch(`${API}/murabaha/customer/${customer}`);
+                const data = await res.json();
+                goToResults('Customer Contracts', data, !!data.error);
+            } catch (err) {
+                goToResults('Customer Contracts', { error: err.message }, true);
+            }
+        }
+    </script>
+
+</body>
+</html>
